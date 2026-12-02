@@ -4,7 +4,7 @@ if($a=='logout'){session_destroy();header('Location: ./');exit;}
 if(!isset($_SESSION['adm'])){
  if($_POST){$r=$db->prepare("SELECT * FROM admins WHERE u=?");$r->execute([$_POST['u']??'']);$r=$r->fetch();
   if($r&&password_verify($_POST['p']??'',$r['p'])){session_regenerate_id(true);$_SESSION['adm']=1;header('Location: ./');exit;}$err='نام کاربری یا رمز اشتباه است';}
- ?><!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/style.css"></head><body class="lg"><form method="post" class="frm box"><h2>ورود مدیریت</h2><?=$err?"<div class=er>$err</div>":''?><input name="u" placeholder="نام کاربری"><input name="p" type="password" placeholder="رمز عبور"><button class="btn">ورود</button></form></body></html><?php exit;}
+ ?><!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/admin.css"></head><body class="lg"><form method="post" class="frm box"><h2>ورود مدیریت</h2><?=$err?"<div class=er>$err</div>":''?><input name="u" placeholder="نام کاربری"><input name="p" type="password" placeholder="رمز عبور"><button class="btn">ورود</button></form></body></html><?php exit;}
 function up(){if(!empty($_FILES['img']['name'])&&$_FILES['img']['error']==0){$x=strtolower(pathinfo($_FILES['img']['name'],PATHINFO_EXTENSION));if(in_array($x,['jpg','jpeg','png','webp','gif'])){$n=bin2hex(random_bytes(8)).".$x";move_uploaded_file($_FILES['img']['tmp_name'],__DIR__."/../uploads/$n");return $n;}}return null;}
 if($_POST){chk();$P=$_POST;
  if($a=='products'){
@@ -18,10 +18,11 @@ if($_POST){chk();$P=$_POST;
   if(strlen($P['np']??'')>=6)$db->prepare("UPDATE admins SET p=? WHERE id=1")->execute([password_hash($P['np'],PASSWORD_DEFAULT)]);}
  header("Location: ?a=$a");exit;}
 $cats=$db->query("SELECT * FROM categories")->fetchAll();?>
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پنل مدیریت</title><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/style.css"></head><body>
-<nav class="nav adm"><div class="w"><?php foreach(['orders'=>'سفارش‌ها','products'=>'محصولات','cats'=>'دسته‌ها','settings'=>'تنظیمات'] as $k=>$l)echo "<a href='?a=$k'".($a==$k?" class=on":'').">$l</a>";?><a href="stories.php">استوری‌ها</a><a href="/" target="_blank">مشاهده سایت</a><a href="?a=logout">خروج</a></div></nav>
-<div class="w" style="padding:20px 0">
-<?php if($a=='orders'):$os=$db->query("SELECT * FROM orders ORDER BY id DESC")->fetchAll();?><h2>سفارش‌ها (<?=count($os)?>)</h2>
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پنل مدیریت</title><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/admin.css"></head><body class="adm-body">
+<nav class="nav adm"><div class="w"><?php foreach(['orders'=>'📦 سفارش‌ها','products'=>'🛍️ محصولات','cats'=>'🗂️ دسته‌ها','settings'=>'⚙️ تنظیمات'] as $k=>$l)echo "<a href='?a=$k'".($a==$k?" class=on":'').">$l</a>";?><a href="stories.php">استوری‌ها</a><a href="/" target="_blank">مشاهده سایت</a><a href="?a=logout">خروج</a></div></nav>
+<div class="w" style="padding:20px 14px">
+<?php if($a=="orders")include __DIR__."/stats.php";?>
+<?php if($a=='orders'):$os=$db->query("SELECT * FROM orders ORDER BY id DESC")->fetchAll();?>
 <?php foreach($os as $o):?><div class="box"><b>#<?=$o['id']?></b> <?=e($o['name'])?> — <?=e($o['phone'])?> — <?=money($o['total'])?> — <small><?=e($o['created'])?></small><p><?=e($o['address'])?></p>
 <ul><?php foreach(json_decode($o['items'],true) as $i):?><li><?=e($i['title'])?> × <?=$i['qty']?> <?php if($i['sup'])echo '<a target=_blank href="'.e($i['sup']).'">لینک تأمین‌کننده</a>';?></li><?php endforeach;?></ul>
 <form method="post" class="row"><?=csrf()?><input type="hidden" name="id" value="<?=$o['id']?>"><select name="status"><?php foreach(['جدید','در حال تأمین','ارسال شد','تحویل شد','لغو'] as $s)echo "<option".($s==$o['status']?' selected':'').">$s</option>";?></select><button>ثبت وضعیت</button><button name="del" value="<?=$o['id']?>" onclick="return confirm('حذف؟')">حذف</button></form></div><?php endforeach;?>
