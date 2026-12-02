@@ -27,3 +27,12 @@ body.adm-body button[name=del],body.adm-body td button{background:linear-gradien
 .chart{display:flex;align-items:flex-end;gap:14px;height:150px;padding-top:10px}
 .chart div{flex:1;text-align:center;font-size:11px;color:#667}.chart em{display:block;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#ff6a61,#d92f2a);box-shadow:4px 0 0 #a52320,0 8px 14px rgba(229,57,53,.35);min-height:6px;margin-bottom:6px;font-style:normal;color:#fff;font-size:12px;padding-top:2px}
 .lg .box{width:min(92vw,380px);box-shadow:0 1px 0 #fff inset,0 5px 0 #d2d8ee,0 30px 60px rgba(40,55,120,.25)}
+
+@media(max-width:700px){
+.tb,.tb tbody{display:block;width:100%}
+.tb tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#fff;border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 8px 16px rgba(40,55,120,.12)}
+.tb td{display:block;background:none!important;box-shadow:none!important;padding:0!important;border:0;border-radius:0!important;font-size:14px}
+.tb td:nth-child(2){flex:1 1 140px;font-weight:700}
+.tb img{width:56px;height:56px;object-fit:cover}
+.tb form{margin:0}
+}
