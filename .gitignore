@@ -2,3 +2,4 @@ data/shop.db
 uploads/*
 !uploads/.gitkeep
 !uploads/.htaccess
+config.php
