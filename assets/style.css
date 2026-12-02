@@ -15,3 +15,13 @@
 .box{background:#fff;padding:16px;border-radius:12px;margin:12px 0}.row{display:flex;gap:8px;flex-wrap:wrap}.ok{background:#e8f5e9;padding:14px;border-radius:8px}.er{color:#c62828}
 .lg{display:flex;min-height:100vh;align-items:center;justify-content:center}footer{background:#222;color:#bbb;text-align:center;padding:20px;margin-top:30px}
 @media(max-width:600px){.hero .orb{display:none}.hero h1{font-size:24px}}
+
+/* mobile overflow fix */
+html,body{overflow-x:hidden;max-width:100%}
+.w{width:100%}
+.top .w>*,.hero .w>*,.pd>div{min-width:0}
+.circles,.feats,.nav .w{max-width:100%;min-width:0}
+.circles,.feats{-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.circles::-webkit-scrollbar,.feats::-webkit-scrollbar{display:none}
+img{max-width:100%}
+@media(max-width:600px){.logo b{font-size:20px}.search{min-width:0;flex-basis:100%;order:3}.hero{padding:28px 0}.grid{grid-template-columns:repeat(2,1fr)}}
