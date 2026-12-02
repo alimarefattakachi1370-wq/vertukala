@@ -19,7 +19,7 @@ if($_POST){chk();$P=$_POST;
  header("Location: ?a=$a");exit;}
 $cats=$db->query("SELECT * FROM categories")->fetchAll();?>
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پنل مدیریت</title><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/style.css"></head><body>
-<nav class="nav adm"><div class="w"><?php foreach(['orders'=>'سفارش‌ها','products'=>'محصولات','cats'=>'دسته‌ها','settings'=>'تنظیمات'] as $k=>$l)echo "<a href='?a=$k'".($a==$k?" class=on":'').">$l</a>";?><a href="/" target="_blank">مشاهده سایت</a><a href="?a=logout">خروج</a></div></nav>
+<nav class="nav adm"><div class="w"><?php foreach(['orders'=>'سفارش‌ها','products'=>'محصولات','cats'=>'دسته‌ها','settings'=>'تنظیمات'] as $k=>$l)echo "<a href='?a=$k'".($a==$k?" class=on":'').">$l</a>";?><a href="stories.php">استوری‌ها</a><a href="/" target="_blank">مشاهده سایت</a><a href="?a=logout">خروج</a></div></nav>
 <div class="w" style="padding:20px 0">
 <?php if($a=='orders'):$os=$db->query("SELECT * FROM orders ORDER BY id DESC")->fetchAll();?><h2>سفارش‌ها (<?=count($os)?>)</h2>
 <?php foreach($os as $o):?><div class="box"><b>#<?=$o['id']?></b> <?=e($o['name'])?> — <?=e($o['phone'])?> — <?=money($o['total'])?> — <small><?=e($o['created'])?></small><p><?=e($o['address'])?></p>
