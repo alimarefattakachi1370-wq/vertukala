@@ -45,3 +45,8 @@ body.adm-body button[name=del],body.adm-body td button{background:linear-gradien
 .frm input[type=file]::file-selector-button{background:linear-gradient(180deg,#8a93b8,#5d6690);color:#fff;border:0;border-radius:8px;padding:7px 12px;margin-inline-start:10px;font:inherit;cursor:pointer}
 .frm .btn,.frm button{width:100%;margin-top:6px}
 .row input,.row select{flex:1 1 140px;min-width:0}
+
+.pbadge{display:inline-block;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:700;margin:0 4px}
+.pb-ok{background:#e6f7ef;color:#12805c;box-shadow:0 2px 0 #bfe6d5}.pb-wait{background:#fff4dc;color:#a76b00;box-shadow:0 2px 0 #f1dba6}
+.pb-bad{background:#fdecea;color:#b3261e;box-shadow:0 2px 0 #f5c6c2}.pb-cod{background:#eef1fb;color:#38437a;box-shadow:0 2px 0 #d2d8ee}
+.frm label.chk{flex-direction:row;align-items:center;gap:10px;font-weight:400}.frm label.chk input{width:auto}

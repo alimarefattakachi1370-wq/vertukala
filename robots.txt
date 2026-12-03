@@ -1,6 +1,7 @@
 User-agent: *
 Disallow: /admin/
 Disallow: /cart.php
+Disallow: /pay_callback.php
 Disallow: /deploy.php
 Disallow: /inc/
 Disallow: /data/

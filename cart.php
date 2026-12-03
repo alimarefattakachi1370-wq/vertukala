@@ -1,5 +1,6 @@
 <?php require 'inc/db.php';
 $c=&$_SESSION['cart'];$c=$c??[];$err='';$done=0;
+$zpOn=S('zp_enabled')==='1'&&S('zp_merchant')!=='';$codOk=!$zpOn||S('zp_cod')==='1';
 if($_POST){chk();
  $go=function(){header('Location: /cart.php');exit;};
  if(isset($_POST['add'])){$id=(int)$_POST['add'];$c[$id]=min(10,($c[$id]??0)+1);$go();}
@@ -15,8 +16,20 @@ if($_POST){chk();
   else{
    $items=[];$t=0;
    foreach($c as $id=>$q){$r=$db->prepare("SELECT * FROM products WHERE id=?");$r->execute([$id]);if($p=$r->fetch()){$items[]=['id'=>$id,'title'=>$p['title'],'qty'=>$q,'price'=>$p['price'],'sup'=>$p['supplier_url']];$t+=$p['price']*$q;}}
-   $db->prepare("INSERT INTO orders(name,phone,address,items,total,created) VALUES(?,?,?,?,?,?)")->execute([$nm,$ph,$ad,json_encode($items,JSON_UNESCAPED_UNICODE),$t,date('Y-m-d H:i')]);
-   $done=$db->lastInsertId();$c=[];$_SESSION['lo']=time();
+   $pay=(($_POST['pay']??'')==='online'&&$zpOn)?'online':'cod';
+   if($pay==='cod'&&!$codOk){$err='روش پرداخت معتبر نیست.';}
+   else{
+    $db->prepare("INSERT INTO orders(name,phone,address,items,total,created,status,pay_status) VALUES(?,?,?,?,?,?,?,?)")->execute([$nm,$ph,$ad,json_encode($items,JSON_UNESCAPED_UNICODE),$t,date('Y-m-d H:i'),$pay==='online'?'در انتظار پرداخت':'جدید',$pay==='online'?'pending':'cod']);
+    $oid=$db->lastInsertId();$_SESSION['lo']=time();
+    if($pay==='online'){
+     require_once __DIR__.'/inc/zarinpal.php';
+     $res=zp_call('request',['merchant_id'=>S('zp_merchant'),'amount'=>$t*10,'callback_url'=>SITE_URL.'/pay_callback.php','description'=>'سفارش شماره '.$oid.' - '.S('site_name'),'metadata'=>['mobile'=>$ph]]);
+     if($res['ok']){$au=$res['data']['authority'];$db->prepare("UPDATE orders SET authority=? WHERE id=?")->execute([$au,$oid]);header('Location: https://payment.zarinpal.com/pg/StartPay/'.rawurlencode($au));exit;}
+     error_log('zarinpal request: '.$res['msg']);
+     $db->prepare("UPDATE orders SET pay_status='failed',status='لغو' WHERE id=?")->execute([$oid]);$_SESSION['lo']=0;
+     $err='اتصال به درگاه پرداخت برقرار نشد. لطفاً دوباره تلاش کنید.';
+    }else{$done=$oid;$c=[];}
+   }
   }
  }
 }
@@ -60,7 +73,8 @@ $title='سبد خرید';$noindex=true;require 'inc/header.php';?>
     <div class="ci"><span>👤</span><input name="name" placeholder="نام و نام خانوادگی" required value="<?=e($_POST['name']??'')?>"></div>
     <div class="ci"><span>📱</span><input name="phone" placeholder="شماره موبایل (09...)" inputmode="numeric" required value="<?=e($_POST['phone']??'')?>"></div>
     <div class="ci"><span>📍</span><textarea name="address" placeholder="آدرس کامل" required><?=e($_POST['address']??'')?></textarea></div>
-    <button class="b3 add big">✅ ثبت سفارش</button>
+    <div class="paym"><?php if($zpOn):?><label><input type="radio" name="pay" value="online" checked><span>💳 پرداخت آنلاین (زرین‌پال)</span></label><?php endif;?><?php if($codOk):?><label><input type="radio" name="pay" value="cod"<?=$zpOn?'':' checked'?>><span>📞 ثبت سفارش و پرداخت هنگام هماهنگی</span></label><?php endif;?></div>
+    <button class="b3 add big">✅ ثبت سفارش و ادامه</button>
    </form>
   </div>
  </aside>

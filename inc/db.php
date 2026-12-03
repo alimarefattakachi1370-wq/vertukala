@@ -5,7 +5,7 @@ $https=!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off';
 session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$https,'httponly'=>true,'samesite'=>'Lax']);
 header_remove('X-Powered-By');header('X-Frame-Options: DENY');header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://payment.zarinpal.com");
 if($https)header('Strict-Transport-Security: max-age=15552000; includeSubDomains');
 session_start();
 $cf=__DIR__.'/../config.php';
@@ -78,3 +78,6 @@ function card($p){
  .'<div class="acts"><form method="post" action="/cart.php">'.csrf().'<input type="hidden" name="add" value="'.(int)$p['id'].'"><button class="b3 add">🛒 افزودن به سبد</button></form>'
  .'<a class="b3 inf" href="'.$u.'">ℹ️ توضیحات</a></div></div>';
 }
+
+if(!S('pay_cols')){foreach(["pay_status VARCHAR(20) DEFAULT 'cod'","authority VARCHAR(64)","ref_id VARCHAR(40)","paid_at VARCHAR(20)"] as $col){try{$db->exec("ALTER TABLE orders ADD COLUMN $col");}catch(Exception $e){}}$db->prepare("REPLACE INTO settings VALUES('pay_cols','1')")->execute();}
+function pay_badge($o){$s=$o['pay_status']??'cod';$m=['paid'=>['💳 پرداخت‌شده','pb-ok'],'pending'=>['⏳ در انتظار پرداخت','pb-wait'],'failed'=>['❌ پرداخت ناموفق','pb-bad'],'cod'=>['📞 بدون پرداخت آنلاین','pb-cod']];$x=$m[$s]??$m['cod'];return '<span class="pbadge '.$x[1].'">'.$x[0].(($s==='paid'&&!empty($o['ref_id']))?' · '.e($o['ref_id']):'').'</span>';}

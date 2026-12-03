@@ -1,9 +1,9 @@
 <?php
-$o=$db->query("SELECT COUNT(*) c,COALESCE(SUM(CASE WHEN status<>'لغو' THEN total END),0) s,COALESCE(SUM(CASE WHEN status='جدید' THEN 1 END),0) n FROM orders")->fetch();
+$o=$db->query("SELECT COUNT(*) c,COALESCE(SUM(CASE WHEN status NOT IN ('لغو','در انتظار پرداخت') THEN total END),0) s,COALESCE(SUM(CASE WHEN status='جدید' THEN 1 END),0) n FROM orders")->fetch();
 $pc=$db->query("SELECT COUNT(*) FROM products")->fetchColumn();
 $sup=[];foreach($db->query("SELECT id,supplier_price FROM products") as $r)$sup[$r['id']]=$r['supplier_price'];
 $profit=0;$days=[];for($k=6;$k>=0;$k--)$days[date('Y-m-d',strtotime("-$k day"))]=0;
-foreach($db->query("SELECT items,status,created FROM orders") as $r){$d=substr($r['created'],0,10);if(isset($days[$d]))$days[$d]++;if($r['status']=='لغو')continue;foreach(json_decode($r['items'],true)?:[] as $it)$profit+=($it['price']-($sup[$it['id']]??0))*$it['qty'];}
+foreach($db->query("SELECT items,status,created FROM orders") as $r){$d=substr($r['created'],0,10);if(isset($days[$d]))$days[$d]++;if(in_array($r['status'],['لغو','در انتظار پرداخت']))continue;foreach(json_decode($r['items'],true)?:[] as $it)$profit+=($it['price']-($sup[$it['id']]??0))*$it['qty'];}
 $mx=max(1,max($days));?>
 <div class="stats">
 <div class="stat s1"><i>📦</i><b><?=number_format($o['c'])?></b><span>کل سفارش‌ها (<?=(int)$o['n']?> جدید)</span></div>
