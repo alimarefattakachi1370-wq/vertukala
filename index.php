@@ -10,10 +10,7 @@ $s=$db->prepare("SELECT * FROM products".($w?' WHERE '.implode(' AND ',$w):'')."
 <div class="w feats"><span>🚚 ارسال سریع</span><span>🎧 پشتیبانی</span><span>✅ ضمانت اصالت</span><span>💳 پرداخت امن</span><span>↩️ بازگشت کالا</span></div>
 <div class="w" id="products"><h2 class="ttl">محصولات</h2>
 <div class="chips"><a href="/">همه</a><?php foreach($cats as $c):?><a href="/?cat=<?=$c['id']?>#products"><?=e($c['icon'].' '.$c['name'])?></a><?php endforeach;?></div>
-<div class="grid"><?php foreach($ps as $p):?>
-<a class="card" href="<?=e(purl($p))?>"><img src="<?=img($p['image'])?>" alt="<?=e($p['title'])?>" loading="lazy" width="400" height="400"><h3><?=e($p['title'])?></h3>
-<?php if($p['old_price']>$p['price']):?><s><?=money($p['old_price'])?></s><em>٪<?=round(100-$p['price']*100/$p['old_price'])?></em><?php endif;?><b><?=money($p['price'])?></b></a>
-<?php endforeach; if(!$ps)echo '<p>محصولی یافت نشد.</p>';?></div></div>
+<div class="grid"><?php foreach($ps as $p)card($p); if(!$ps)echo '<p>محصولی یافت نشد.</p>';?></div></div>
 <div id="sv" hidden><div class="bar"><i id="pb"></i></div><button id="sx" onclick="cl()">✕</button><div id="sc" onclick="show(i+1)"></div></div>
 <script>
 const S=<?=json_encode($stories,JSON_UNESCAPED_UNICODE)?>;let i=0,t;

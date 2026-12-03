@@ -69,3 +69,12 @@ function safe_url($u){$u=trim((string)$u);return preg_match('~^(https?://|/(?!/)
 function img_ok($t){return is_uploaded_file($t)&&filesize($t)<=3145728&&@getimagesize($t)!==false;}
 function slug($s){return mb_substr(trim(preg_replace('/[^\p{L}\p{N}]+/u','-',$s),'-'),0,60);}
 function purl($p){return '/product/'.$p['id'].'-'.rawurlencode(slug($p['title']));}
+
+function card($p){
+ $has=$p['old_price']>$p['price'];$u=e(purl($p));
+ echo '<div class="card"><a class="cimg" href="'.$u.'"><img src="'.img($p['image']).'" alt="'.e($p['title']).'" loading="lazy" width="400" height="400">'.($has?'<em>٪'.round(100-$p['price']*100/$p['old_price']).'</em>':'').'</a>'
+ .'<a class="ct" href="'.$u.'"><h3>'.e($p['title']).'</h3></a>'
+ .'<div class="pr">'.($has?'<s>'.money($p['old_price']).'</s>':'').'<b>'.money($p['price']).'</b></div>'
+ .'<div class="acts"><form method="post" action="/cart.php">'.csrf().'<input type="hidden" name="add" value="'.(int)$p['id'].'"><button class="b3 add">🛒 افزودن به سبد</button></form>'
+ .'<a class="b3 inf" href="'.$u.'">ℹ️ توضیحات</a></div></div>';
+}
