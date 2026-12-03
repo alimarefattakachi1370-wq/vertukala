@@ -27,3 +27,7 @@ body{background:radial-gradient(circle at 10% 0,#ffe3e1,transparent 40%),radial-
 .box,.tb tr{box-shadow:0 5px 0 #d6dcf0,0 18px 30px rgba(40,55,120,.14)}
 footer{background:linear-gradient(180deg,#2a3158,#12162b);box-shadow:0 -8px 24px rgba(20,25,60,.2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+
+.card img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block}
+.pd img{height:auto;aspect-ratio:1/1;object-fit:cover}
+.slide{height:auto}
