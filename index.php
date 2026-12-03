@@ -1,4 +1,4 @@
-<?php require 'inc/header.php';
+<?php if(!empty($_GET['q']))$noindex=true;require 'inc/header.php';
 $cats=$db->query("SELECT * FROM categories")->fetchAll();
 $stories=$db->query("SELECT * FROM stories ORDER BY id DESC")->fetchAll();
 $w=[];$a=[];
@@ -6,12 +6,12 @@ if(!empty($_GET['cat'])){$w[]='cat=?';$a[]=(int)$_GET['cat'];}
 if(!empty($_GET['q'])){$w[]='title LIKE ?';$a[]='%'.$_GET['q'].'%';}
 $s=$db->prepare("SELECT * FROM products".($w?' WHERE '.implode(' AND ',$w):'')." ORDER BY id DESC");$s->execute($a);$ps=$s->fetchAll();?>
 <div class="w"><div class="circles"><?php foreach($stories as $k=>$c):?><a href="#" onclick="show(<?=$k?>);return false"><i><?php if($c['image'])echo '<img src="/uploads/'.e($c['image']).'">';else echo e($c['icon']);?></i><?=e($c['title'])?></a><?php endforeach;?></div></div>
-<?php include __DIR__."/inc/slider.php";?>
+<?php include __DIR__."/inc/slider.php";?><h1 class="sr"><?=e(S('site_name'))?> — <?=e(S('slogan'))?></h1>
 <div class="w feats"><span>🚚 ارسال سریع</span><span>🎧 پشتیبانی</span><span>✅ ضمانت اصالت</span><span>💳 پرداخت امن</span><span>↩️ بازگشت کالا</span></div>
 <div class="w" id="products"><h2 class="ttl">محصولات</h2>
 <div class="chips"><a href="/">همه</a><?php foreach($cats as $c):?><a href="/?cat=<?=$c['id']?>#products"><?=e($c['icon'].' '.$c['name'])?></a><?php endforeach;?></div>
 <div class="grid"><?php foreach($ps as $p):?>
-<a class="card" href="/product.php?id=<?=$p['id']?>"><img src="<?=img($p['image'])?>" alt=""><h3><?=e($p['title'])?></h3>
+<a class="card" href="<?=e(purl($p))?>"><img src="<?=img($p['image'])?>" alt="<?=e($p['title'])?>" loading="lazy" width="400" height="400"><h3><?=e($p['title'])?></h3>
 <?php if($p['old_price']>$p['price']):?><s><?=money($p['old_price'])?></s><em>٪<?=round(100-$p['price']*100/$p['old_price'])?></em><?php endif;?><b><?=money($p['price'])?></b></a>
 <?php endforeach; if(!$ps)echo '<p>محصولی یافت نشد.</p>';?></div></div>
 <div id="sv" hidden><div class="bar"><i id="pb"></i></div><button id="sx" onclick="cl()">✕</button><div id="sc" onclick="show(i+1)"></div></div>

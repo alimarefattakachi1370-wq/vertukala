@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /cart.php
+Disallow: /deploy.php
+Disallow: /inc/
+Disallow: /data/
+Disallow: /*?q=
+Sitemap: https://vertukala.ir/sitemap.xml

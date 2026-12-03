@@ -1,8 +1,8 @@
 <?php require '../inc/db.php';
-if(!isset($_SESSION['adm'])){header('Location: ./');exit;}
+if(!isset($_SESSION['adm'])||default_pw()){header('Location: ./');exit;}
 if($_POST){chk();
  if(isset($_POST['del']))$db->prepare("DELETE FROM stories WHERE id=?")->execute([$_POST['del']]);
- else{$i=null;if(!empty($_FILES['img']['name'])&&$_FILES['img']['error']==0){$x=strtolower(pathinfo($_FILES['img']['name'],PATHINFO_EXTENSION));if(in_array($x,['jpg','jpeg','png','webp','gif'])){$i=bin2hex(random_bytes(8)).".$x";move_uploaded_file($_FILES['img']['tmp_name'],__DIR__."/../uploads/$i");}}
+ else{$i=null;if(!empty($_FILES['img']['name'])&&$_FILES['img']['error']==0){$x=strtolower(pathinfo($_FILES['img']['name'],PATHINFO_EXTENSION));if(in_array($x,['jpg','jpeg','png','webp','gif'])&&img_ok($_FILES['img']['tmp_name'])){$i=bin2hex(random_bytes(8)).".$x";move_uploaded_file($_FILES['img']['tmp_name'],__DIR__."/../uploads/$i");}}
   $db->prepare("INSERT INTO stories(title,icon,text,image) VALUES(?,?,?,?)")->execute([$_POST['title'],$_POST['icon'],$_POST['text'],$i]);}
  header('Location: stories.php');exit;}?>
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>استوری‌ها</title><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/admin.css?v=1796248938"></head><body class="adm-body">

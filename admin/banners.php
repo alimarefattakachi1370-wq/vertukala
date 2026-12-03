@@ -1,9 +1,9 @@
 <?php require '../inc/db.php';
-if(!isset($_SESSION['adm'])){header('Location: ./');exit;}
+if(!isset($_SESSION['adm'])||default_pw()){header('Location: ./');exit;}
 if($_POST){chk();
  if(isset($_POST['del']))$db->prepare("DELETE FROM banners WHERE id=?")->execute([$_POST['del']]);
  elseif(isset($_POST['sort'])){foreach($_POST['sort'] as $id=>$v)$db->prepare("UPDATE banners SET sort_no=? WHERE id=?")->execute([(int)$v,(int)$id]);}
- else{$i=null;if(!empty($_FILES['img']['name'])&&$_FILES['img']['error']==0){$x=strtolower(pathinfo($_FILES['img']['name'],PATHINFO_EXTENSION));if(in_array($x,['jpg','jpeg','png','webp','gif'])){$i=bin2hex(random_bytes(8)).".$x";move_uploaded_file($_FILES['img']['tmp_name'],__DIR__."/../uploads/$i");}}
+ else{$i=null;if(!empty($_FILES['img']['name'])&&$_FILES['img']['error']==0){$x=strtolower(pathinfo($_FILES['img']['name'],PATHINFO_EXTENSION));if(in_array($x,['jpg','jpeg','png','webp','gif'])&&img_ok($_FILES['img']['tmp_name'])){$i=bin2hex(random_bytes(8)).".$x";move_uploaded_file($_FILES['img']['tmp_name'],__DIR__."/../uploads/$i");}}
   $db->prepare("INSERT INTO banners(title,subtitle,image,link,sort_no) VALUES(?,?,?,?,?)")->execute([$_POST['title'],$_POST['subtitle'],$i,$_POST['link'],(int)$_POST['sort_new']]);}
  header('Location: banners.php');exit;}
 $bs=$db->query("SELECT * FROM banners ORDER BY sort_no,id")->fetchAll();?>

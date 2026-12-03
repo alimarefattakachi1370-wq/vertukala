@@ -1,4 +1,12 @@
 <?php
+ini_set('display_errors','0');ini_set('session.use_strict_mode','1');
+if(!defined('SITE_URL'))define('SITE_URL','https://vertukala.ir');
+$https=!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off';
+session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$https,'httponly'=>true,'samesite'=>'Lax']);
+header_remove('X-Powered-By');header('X-Frame-Options: DENY');header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+if($https)header('Strict-Transport-Security: max-age=15552000; includeSubDomains');
 session_start();
 $cf=__DIR__.'/../config.php';
 if(is_file($cf))require $cf;
@@ -51,3 +59,13 @@ if(!S('banners_seeded')){
   $db->prepare("INSERT INTO banners(title,subtitle,image,link,sort_no) VALUES(?,?,?,?,?)")->execute([$b[0],$b[1],$f,'/#products',$i]);}
  $db->prepare("INSERT INTO settings VALUES('banners_seeded','1')")->execute();
 }
+
+$db->exec("CREATE TABLE IF NOT EXISTS login_log(id $AI,ip VARCHAR(45),t INT)".$X);
+function login_blocked(){global $db;$db->prepare("DELETE FROM login_log WHERE t<?")->execute([time()-86400]);$r=$db->prepare("SELECT COUNT(*) FROM login_log WHERE ip=? AND t>?");$r->execute([$_SERVER['REMOTE_ADDR']??'',time()-900]);return $r->fetchColumn()>=5;}
+function login_fail(){global $db;$db->prepare("INSERT INTO login_log(ip,t) VALUES(?,?)")->execute([$_SERVER['REMOTE_ADDR']??'',time()]);usleep(600000);}
+function login_ok(){global $db;$db->prepare("DELETE FROM login_log WHERE ip=?")->execute([$_SERVER['REMOTE_ADDR']??'']);}
+function default_pw(){global $db;$h=$db->query("SELECT p FROM admins WHERE id=1")->fetchColumn();return $h&&password_verify('admin123',$h);}
+function safe_url($u){$u=trim((string)$u);return preg_match('~^(https?://|/(?!/)|#)~i',$u)?$u:'#';}
+function img_ok($t){return is_uploaded_file($t)&&filesize($t)<=3145728&&@getimagesize($t)!==false;}
+function slug($s){return mb_substr(trim(preg_replace('/[^\p{L}\p{N}]+/u','-',$s),'-'),0,60);}
+function purl($p){return '/product/'.$p['id'].'-'.rawurlencode(slug($p['title']));}

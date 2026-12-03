@@ -1,2 +1,27 @@
-RedirectMatch 404 /\.git
 Options -Indexes
+ServerSignature Off
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteRule ^product/([0-9]+)(-.*)?$ /product.php?id=$1 [L,QSA]
+RewriteRule ^sitemap\.xml$ /sitemap.php [L]
+RedirectMatch 404 /\.git
+<FilesMatch "^(config.*\.php|\.cpanel\.yml|README\.md|\.gitignore)$">
+Require all denied
+</FilesMatch>
+<FilesMatch "\.(db|sqlite|sql|log)$">
+Require all denied
+</FilesMatch>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/xml
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/png "access plus 1 month"
+ExpiresByType image/jpeg "access plus 1 month"
+ExpiresByType image/webp "access plus 1 month"
+ExpiresByType image/svg+xml "access plus 1 month"
+ExpiresByType text/css "access plus 1 week"
+</IfModule>
