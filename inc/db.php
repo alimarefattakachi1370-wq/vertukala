@@ -41,3 +41,13 @@ if(!S('seeded')){
   $db->prepare("INSERT INTO stories(title,icon,text) VALUES(?,?,?)")->execute($s);
  $db->prepare("INSERT INTO settings VALUES('seeded','1')")->execute();
 }
+
+$db->exec("CREATE TABLE IF NOT EXISTS banners(id $AI,title VARCHAR(160),subtitle VARCHAR(255),image VARCHAR(100),link VARCHAR(500),sort_no INT DEFAULT 0)".$X);
+if(!S('banners_seeded')){
+ @mkdir(__DIR__.'/../uploads',0755,true);
+ $bs=[['جشنواره ویژه ورتوکالا','تا ۳۰٪ تخفیف روی محصولات منتخب','🎮','#ff6a61','#c62828'],['ارسال سریع به سراسر کشور','خرید امن و مطمئن با ضمانت اصالت','🚚','#5b8cff','#2f3fd1'],['تازه‌ترین گجت‌ها','جدیدترین محصولات را زودتر از همه ببینید','🎧','#2fd19a','#0f7a5c']];
+ foreach($bs as $i=>$b){$f="banner$i.svg";
+  file_put_contents(__DIR__."/../uploads/$f",'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450" viewBox="0 0 1200 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'.$b[3].'"/><stop offset="1" stop-color="'.$b[4].'"/></linearGradient></defs><rect width="1200" height="450" fill="url(#g)"/><circle cx="260" cy="120" r="230" fill="#fff" opacity=".1"/><circle cx="110" cy="430" r="170" fill="#fff" opacity=".1"/><text x="260" y="300" font-size="240" text-anchor="middle">'.$b[2].'</text></svg>');
+  $db->prepare("INSERT INTO banners(title,subtitle,image,link,sort_no) VALUES(?,?,?,?,?)")->execute([$b[0],$b[1],$f,'/#products',$i]);}
+ $db->prepare("INSERT INTO settings VALUES('banners_seeded','1')")->execute();
+}

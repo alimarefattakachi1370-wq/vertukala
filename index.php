@@ -6,7 +6,7 @@ if(!empty($_GET['cat'])){$w[]='cat=?';$a[]=(int)$_GET['cat'];}
 if(!empty($_GET['q'])){$w[]='title LIKE ?';$a[]='%'.$_GET['q'].'%';}
 $s=$db->prepare("SELECT * FROM products".($w?' WHERE '.implode(' AND ',$w):'')." ORDER BY id DESC");$s->execute($a);$ps=$s->fetchAll();?>
 <div class="w"><div class="circles"><?php foreach($stories as $k=>$c):?><a href="#" onclick="show(<?=$k?>);return false"><i><?php if($c['image'])echo '<img src="/uploads/'.e($c['image']).'">';else echo e($c['icon']);?></i><?=e($c['title'])?></a><?php endforeach;?></div></div>
-<section class="hero"><div class="w"><div><h1><?=e(S('hero_title'))?></h1><p><?=e(S('hero_text'))?></p><a class="btn" href="#products">مشاهده محصولات</a></div><div class="orb">🎮</div></div></section>
+<?php include __DIR__."/inc/slider.php";?>
 <div class="w feats"><span>🚚 ارسال سریع</span><span>🎧 پشتیبانی</span><span>✅ ضمانت اصالت</span><span>💳 پرداخت امن</span><span>↩️ بازگشت کالا</span></div>
 <div class="w" id="products"><h2 class="ttl">محصولات</h2>
 <div class="chips"><a href="/">همه</a><?php foreach($cats as $c):?><a href="/?cat=<?=$c['id']?>#products"><?=e($c['icon'].' '.$c['name'])?></a><?php endforeach;?></div>
